@@ -40,6 +40,8 @@ class AppGraph(context: Context) {
     val openChannel = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
     /** A film or episode picked in the home screen's Watch Next row (playlist id, item key): its page opens. */
     val openTitle = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
+    /** A tab card picked on the TV home screen (e.g. "live", "movies", "series", "sports", "search", "recordings"). */
+    val openTab = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     /** A programme reminder that is due while the app is on screen. */
     val reminderDue = kotlinx.coroutines.flow.MutableStateFlow<app.tiviate.data.Reminder?>(null)
     /** A backup file opened from a file manager: Tiviate asks whether to restore it. */

@@ -68,7 +68,7 @@ fun AppRoot() {
     }
 
     LaunchedEffect(Unit) {
-        val opening = graph.openChannel.value != null // started from a channel on the TV home screen
+        val opening = graph.openChannel.value != null || graph.openTitle.value != null || graph.openTab.value != null
         val playlists = graph.db.playlists().all()
         if (playlists.isEmpty()) {
             nav.replaceAll(Screen.Welcome)
@@ -105,17 +105,52 @@ fun AppRoot() {
         }
     }
 
-    // A film or episode picked in the home screen's Watch Next row: its page (Resume is there).
+    // A film or series picked on the TV home screen (Watch Next or Movies/TV Shows shelves): open its page.
     LaunchedEffect(Unit) {
         graph.openTitle.collect { pick ->
             val (playlistId, key) = pick ?: return@collect
             graph.openTitle.value = null
+            androidx.compose.runtime.snapshotFlow { nav.current }.first { it != Screen.Loading }
+            if (nav.current is Screen.Welcome) return@collect
             val screen = when {
                 key.startsWith("movie:") -> key.removePrefix("movie:").toLongOrNull()?.let { Screen.MovieDetails(playlistId, it) }
+                key.startsWith("series:") -> key.removePrefix("series:").toLongOrNull()?.let { Screen.SeriesDetails(playlistId, it) }
                 else -> graph.library.progress(playlistId, key)?.seriesId?.let { Screen.SeriesDetails(playlistId, it) }
             } ?: return@collect
             if (graph.settings.settings.first().activePlaylistId != playlistId) graph.settings.update { it.copy(activePlaylistId = playlistId) }
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { nav.push(screen) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                nav.replaceAll(Screen.Player)
+                nav.push(screen)
+            }
+        }
+    }
+
+    // A Browse tab card picked on the TV home screen (e.g. Leta shelf): jump straight to that tab.
+    LaunchedEffect(Unit) {
+        graph.openTab.collect { tab ->
+            val target = tab ?: return@collect
+            graph.openTab.value = null
+            androidx.compose.runtime.snapshotFlow { nav.current }.first { it != Screen.Loading }
+            if (nav.current is Screen.Welcome) return@collect
+            val screen: Screen = when (target) {
+                "live" -> Screen.Guide
+                "movies" -> {
+                    app.tiviate.ui.library.LibraryTab.series = false
+                    Screen.Library
+                }
+                "series" -> {
+                    app.tiviate.ui.library.LibraryTab.series = true
+                    Screen.Library
+                }
+                "sports" -> Screen.Sports
+                "search" -> Screen.Search
+                "recordings" -> Screen.Recordings
+                else -> Screen.Guide
+            }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+                nav.replaceAll(Screen.Player)
+                nav.push(screen)
+            }
         }
     }
 

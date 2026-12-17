@@ -29,5 +29,19 @@ class HomeChannelsTest {
         org.junit.Assert.assertEquals(3L to "episode:77", HomeChannels.parseTitle(link))
         org.junit.Assert.assertNull(HomeChannels.parse(link))
         org.junit.Assert.assertNull(HomeChannels.parseTitle(HomeChannels.link(3, "Sport One")))
+        org.junit.Assert.assertEquals(5L to "series:42", HomeChannels.parseTitle(HomeChannels.titleLink(5, "series:42")))
+    }
+
+    @Test
+    fun browseTabLinksRoundTripAndRejectUnknownTabs() {
+        for (tab in listOf("live", "movies", "series", "sports", "search", "recordings")) {
+            val link = HomeChannels.tabLink(tab)
+            assertEquals(tab, HomeChannels.parseTab(link))
+            assertNull(HomeChannels.parse(link))
+            assertNull(HomeChannels.parseTitle(link))
+        }
+        assertNull(HomeChannels.parseTab("tiviate://tab/unknown"))
+        assertNull(HomeChannels.parseTab("tiviate://play?p=1&k=a"))
+        assertNull(HomeChannels.parseTab(null))
     }
 }

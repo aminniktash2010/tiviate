@@ -83,6 +83,7 @@ class TiviateActivity : ComponentActivity() {
         }
         HomeChannels.parse(intent?.dataString)?.let { graph.openChannel.value = it }
         HomeChannels.parseTitle(intent?.dataString)?.let { graph.openTitle.value = it }
+        HomeChannels.parseTab(intent?.dataString)?.let { graph.openTab.value = it }
         // Not again after a restore restarts the screen, nor when Tiviate is reopened from Recents (Android replays the
         // intent that opened the file there; GitHub #45).
         if (savedInstanceState == null && intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
@@ -182,6 +183,7 @@ class TiviateActivity : ComponentActivity() {
         setIntent(intent)
         HomeChannels.parse(intent.dataString)?.let { graph.openChannel.value = it }
         HomeChannels.parseTitle(intent.dataString)?.let { graph.openTitle.value = it }
+        HomeChannels.parseTab(intent.dataString)?.let { graph.openTab.value = it }
         backupFileIn(intent)?.let { graph.restoreRequest.value = it }
     }
 

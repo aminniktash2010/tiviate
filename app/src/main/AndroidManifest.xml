@@ -68,6 +68,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tiviate" android:host="play" />
+                <data android:scheme="tiviate" android:host="title" />
+                <data android:scheme="tiviate" android:host="tab" />
             </intent-filter>
             <!-- A Tiviate backup opened from a file manager: Tiviate offers to restore it. -->
             <intent-filter>
